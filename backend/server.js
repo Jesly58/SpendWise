@@ -15,6 +15,9 @@ app.use(express.json());
 
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/expenses", require("./routes/expenseRoutes"));
+app.use("/api/budget", require("./routes/budgetRoutes"));
+app.use("/api/goals", require("./routes/goalRoutes"));
+app.use("/api/dashboard", require("./routes/dashboardRoutes"));
 
 app.get("/", (req, res) => {
   res.send("SpendWise Backend Running");

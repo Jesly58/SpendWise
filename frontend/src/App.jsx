@@ -4,6 +4,9 @@ import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Dashboard from "./pages/Dashboard";
+import Expenses from "./pages/Expenses";
+import Budget from "./pages/Budget";
+import Goals from "./pages/Goals";
 
 function App() {
   return (
@@ -12,6 +15,9 @@ function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/dashboard" element={<Dashboard />} />
+      <Route path="/expenses" element={<Expenses />} />
+      <Route path="/budget" element={<Budget />} />
+      <Route path="/goals" element={<Goals />} />
     </Routes>
   );
 }

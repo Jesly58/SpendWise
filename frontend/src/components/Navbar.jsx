@@ -1,45 +1,75 @@
+import { Link } from "react-router-dom";
 import { useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
 
 export default function Navbar() {
 
-    const { user, logout } = useContext(AuthContext);
+  const { user, logout } = useContext(AuthContext);
 
-    return (
+  return (
 
-<nav className="navbar navbar-expand-lg navbar-dark bg-dark">
+    <nav className="navbar navbar-expand-lg navbar-dark bg-dark">
 
-<div className="container">
+      <div className="container">
 
-<span className="navbar-brand">
+        <Link className="navbar-brand" to="/dashboard">
+          SpendWise
+        </Link>
 
-SpendWise
+        <button
+          className="navbar-toggler"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span className="navbar-toggler-icon"></span>
+        </button>
 
-</span>
+        <div
+          className="collapse navbar-collapse"
+          id="navbarNav"
+        >
 
-<div className="ms-auto d-flex align-items-center">
+          <ul className="navbar-nav me-auto">
 
-<span className="text-white me-3">
+            <li className="nav-item">
+              <Link className="nav-link" to="/dashboard">
+                Dashboard
+              </Link>
+            </li>
 
-Welcome {user?.name}
+            <li className="nav-item">
+              <Link className="nav-link" to="/expenses">
+                Expenses
+              </Link>
+            </li>
 
-</span>
+            <li className="nav-item">
+              <Link className="nav-link" to="/analytics">
+                Analytics
+              </Link>
+            </li>
 
-<button
-className="btn btn-danger"
-onClick={logout}
->
+          </ul>
 
-Logout
+          <span className="text-white me-3">
 
-</button>
+            Welcome, {user?.name}
 
-</div>
+          </span>
 
-</div>
+          <button
+            className="btn btn-danger"
+            onClick={logout}
+          >
+            Logout
+          </button>
 
-</nav>
+        </div>
 
-    );
+      </div>
+
+    </nav>
+
+  );
 
 }

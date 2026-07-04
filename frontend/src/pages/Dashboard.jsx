@@ -1,40 +1,63 @@
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import API from "../api/axios";
 
 import Navbar from "../components/Navbar";
-import ExpenseForm from "../components/ExpenseForm";
-import ExpenseFilter from "../components/ExpenseFilter";
-import ExpenseTable from "../components/ExpenseTable";
+import SummaryCards from "../components/SummaryCards";
+import BudgetCard from "../components/BudgetCard";
+import GoalsSection from "../components/GoalsSection";
+import BudgetProgress from "../components/BudgetProgress";
+import PieChartComponent from "../components/PieChart";
+import BarChartComponent from "../components/BarChart";
+import LineChartComponent from "../components/LineChart";
+import RecommendationPanel from "../components/RecommendationPanel";
 
 export default function Dashboard() {
 
-  const [expenses, setExpenses] = useState([]);
+  const today = new Date();
 
-  const [category, setCategory] = useState("");
+  const currentMonth =
+    `${today.getFullYear()}-${String(
+      today.getMonth() + 1
+    ).padStart(2, "0")}`;
 
-  const [month, setMonth] = useState("");
+  const [selectedMonth, setSelectedMonth] =
+    useState(currentMonth);
+  
+  const [summary, setSummary] = useState(null);
+  const [chartData, setChartData] = useState(null);
+  
+  useEffect(() => {
 
-  const fetchExpenses = async () => {
+    fetchDashboard();
+
+  }, [selectedMonth]);
+  const fetchDashboard = async () => {
 
     try {
 
       const token = localStorage.getItem("token");
 
-      let url = "/expenses?";
+      const summaryRes = await API.get(
+        `/dashboard/summary?month=${selectedMonth}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
-      if (category)
-        url += `category=${category}&`;
+      const chartRes = await API.get(
+        `/dashboard/charts?month=${selectedMonth}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
-      if (month)
-        url += `month=${month}`;
+      setSummary(summaryRes.data);
 
-      const res = await API.get(url, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      setExpenses(res.data);
+      setChartData(chartRes.data);
 
     } catch (error) {
 
@@ -44,38 +67,80 @@ export default function Dashboard() {
 
   };
 
-  useEffect(() => {
+  if (!summary || !chartData) {
 
-    fetchExpenses();
+    return (
+      <>
+        <Navbar />
 
-  }, [category, month]);
+        <div className="container mt-5">
+
+          <h3>Loading Dashboard...</h3>
+
+        </div>
+      </>
+    );
+
+  }
 
   return (
-
     <>
-
       <Navbar />
 
       <div className="container mt-4">
 
-        <ExpenseForm fetchExpenses={fetchExpenses} />
+        <h2 className="text-center">
+          Financial Dashboard
+        </h2>
 
-        <ExpenseFilter
-          category={category}
-          setCategory={setCategory}
-          month={month}
-          setMonth={setMonth}
-        />
+        <div className="row mb-4">
 
-        <ExpenseTable
-          expenses={expenses}
-          fetchExpenses={fetchExpenses}
-        />
+          <div className="col-md-4">
+
+            <label className="form-label">
+              Select Month
+            </label>
+
+            <input
+              type="month"
+              className="form-control"
+              value={selectedMonth}
+              onChange={(e) =>
+                setSelectedMonth(e.target.value)
+              }
+            />
+
+          </div>
+
+        </div>
+
+        <SummaryCards summary={summary} />
+
+        <BudgetCard />
+
+        <BudgetProgress summary={summary} />
+
+        <GoalsSection />
+
+        <div className="row mt-4">
+
+          <div className="col-lg-6">
+            <PieChartComponent chartData={chartData} />
+          </div>
+
+          <div className="col-lg-6">
+            <BarChartComponent chartData={chartData} />
+          </div>
+
+        </div>
+
+        <div className="mt-4">
+          <LineChartComponent chartData={chartData} />
+        </div>
+
+        <RecommendationPanel summary={summary} />
 
       </div>
-
     </>
-
   );
-
 }
