@@ -89,7 +89,7 @@ export default function Dashboard() {
 
       <div className="container mt-4">
 
-        <h2 className="text-center">
+        <h2 className="text-center text-black">
           Financial Dashboard
         </h2>
 
